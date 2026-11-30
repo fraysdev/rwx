@@ -18,14 +18,14 @@ ToolBar {
         spacing: 0
 
         Label {
-            text: model.info.path
+            text: Qt.formatDateTime(model.info.timeCreated, "yy-MM-dd, hh:mm:ss")
             color: "white"
             leftPadding: 4
             rightPadding: 4
         }
 
         Label {
-            text: Qt.formatDateTime(model.info.timeCreated, "yy-MM-dd, hh:mm:ss")
+            text: model.info.formattedSize
             color: "white"
             leftPadding: 4
             rightPadding: 4
@@ -42,7 +42,7 @@ ToolBar {
         spacing: 0
 
         Label {
-            text: model.encoding
+            text: model.encoding.toUpperCase()
             color: "white"
             leftPadding: 4
             rightPadding: 4

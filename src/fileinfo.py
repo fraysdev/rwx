@@ -61,6 +61,22 @@ class FileInfo(QObject):
     def path(self):
         return self._fileInfo.filePath()
 
+    @Property(str)
+    def formattedSize(self):
+        thousands = ["", "K", "M", "G", "T", "P"]
+        size = self._fileInfo.size()
+        th = 0
+
+        while size >= 1024:
+            th += 1
+            size /= 1024
+
+        return f"{size:.2f} {thousands[th]}B"
+
+    @Property("qlonglong")
+    def size(self):
+        return self._fileInfo.size()
+
     @Property(QDateTime)
     def timeCreated(self):
         return self._fileInfo.birthTime()

@@ -17,7 +17,7 @@ ApplicationWindow {
 
     TextViewer {
         anchors.fill: parent
-        text: window.model.content
+        fileModel: model
     }
 
     footer: StatusBar {

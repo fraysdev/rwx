@@ -5,12 +5,13 @@ import QtQuick.Layouts
 Rectangle {
     id: root
 
+    required property var fileModel
     property int lineCount: editor.text.split("\n").length
-    property string text: ""
 
     color: "transparent"
 
     RowLayout {
+        visible: !fileModel.loading
         anchors.fill: parent
 
         Flickable {
@@ -61,7 +62,7 @@ Rectangle {
                 selectByMouse: true
 
                 font.family: "monospace"
-                text: root.text
+                text: root.fileModel.content
                 textFormat: TextEdit.PlainText
             }
 

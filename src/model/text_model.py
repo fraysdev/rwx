@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from PySide6.QtCore import (
-    QObject, Property, Slot, Signal, QUrl)
+    QObject, Property, Slot, Signal, QUrl, QRunnable, QThreadPool)
 
 from src.fileinfo import FileInfo
 
@@ -17,10 +17,21 @@ class TextModel(QObject):
     lineBreakChanged = Signal()
     truncatedChanged = Signal()
 
+    errorChanged = Signal()
+    loadingChanged = Signal()
+
+    _done = Signal(int, object, str)
+
     def __init__(self, path: str | Path | QUrl):
         super().__init__()
+        self._token = -1
+        self._loading = False
+        self._error = ""
         self._info = FileInfo(path, self)
-        self._content = read_text(self._info.path)
+        self._content = TextContent("", "", "\n", False)
+
+        self._done.connect(self._updateContent)
+        self.load()
 
     @Property(str, notify=contentChanged)
     def content(self):
@@ -29,6 +40,10 @@ class TextModel(QObject):
     @Property(str, notify=encodingChanged)
     def encoding(self):
         return self._content.encoding
+
+    @Property(bool, notify=errorChanged)
+    def error(self):
+        return self._error
 
     @Property(str, constant=True)
     def fileName(self):
@@ -46,9 +61,70 @@ class TextModel(QObject):
             "\n": "LF",
         }[self._content.line_break]
 
+    @Property(bool, notify=loadingChanged)
+    def loading(self):
+        return self._loading
+
     @Property(bool, notify=truncatedChanged)
     def truncated(self):
         return self._content.truncated
+
+    @Slot()
+    def load(self):
+        print("loading file")
+        self._token += 1
+        self._set_loading(True)
+        self._set_error("")
+
+        task = ReadTextTask(self._token, self._info.path, self._done)
+        QThreadPool.globalInstance().start(task)
+
+    @Slot(int, object, str)
+    def _updateContent(self, token, content, error):
+        print(f"file loaded: {'error' if error else 'success'}")
+        if token != self._token:
+            return
+
+        self._set_error(error)
+        self._set_content(content)
+        self._set_loading(False)
+
+    def _set_content(self, content):
+        self._content = content
+        self.contentChanged.emit()
+        self.encodingChanged.emit()
+        self.lineBreakChanged.emit()
+        self.truncatedChanged.emit()
+
+    def _set_error(self, error: str):
+        if error == self._error:
+            return
+
+        self._error = error
+        self.errorChanged.emit()
+
+    def _set_loading(self, loading: bool):
+        if loading == self._loading:
+            return
+
+        self._loading = loading
+        self.loadingChanged.emit()
+
+
+class ReadTextTask(QRunnable):
+    def __init__(self, token: int, path: str, done_signal: Signal):
+        super().__init__()
+        self._token = token
+        self._path = path
+        self._doneSignal = done_signal
+
+    def run(self):
+        try:
+            content = read_text(self._path)
+        except Exception as error:
+            self._doneSignal.emit(self._token, TextContent("", "", "\n", False), str(error))
+        else:
+            self._doneSignal.emit(self._token, content, "")
 
 
 @dataclass(frozen=True)
