@@ -5,8 +5,8 @@ import QtQuick.Layouts
 Rectangle {
     id: root
 
-    property string text: "Hello, world\nFileSystemModel.readFile(root.currentFilePath)"
     property int lineCount: editor.text.split("\n").length
+    property string text: ""
 
     color: "transparent"
 

@@ -1,23 +1,20 @@
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QUrl
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
 
-from src.file import File
+from src.model.text_model import TextModel
 
 def main():
     app = QGuiApplication(sys.argv)
     app.setApplicationName("rwx")
 
-    file = File()
-    if len(sys.argv) > 1:
-        file.openFile(QUrl.fromLocalFile(str(Path(sys.argv[1]).resolve())))
+    model = TextModel(sys.argv[1])
 
     engine = QQmlApplicationEngine()
-    engine.setInitialProperties({ "file": file })
-    engine.load(Path(__file__).resolve().parent / "main.qml")
+    engine.setInitialProperties({ "model": model })
+    engine.load(Path(__file__).resolve().parent / "ui" / "main.qml")
     if not engine.rootObjects():
         sys.exit(-1)
 

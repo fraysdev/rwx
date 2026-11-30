@@ -1,5 +1,21 @@
 [project]
 name = "rwx-py"
+version = "1.0"
+dependencies = [
+    "pyside6>=6.12.0",
+    "pytest>=9.2.0",
+]
 
 [tool.pyside6-project]
-files = ["backend/file.py", "main.py", "main.qml", "modules/text/Editor.qml"]
+files = [
+    "main.py",
+    "src/fileinfo.py",
+    "src/model/text_model.py",
+    "ui/main.qml",
+    "ui/components/StatusBar.qml",
+    "ui/viewers/TextViewer.qml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+pythonpath = ["."]
