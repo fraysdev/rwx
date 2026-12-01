@@ -37,31 +37,31 @@ class FileInfo(QObject):
         self._fileInfo.setCaching(True)
         self._mimeType = self._mimeDb.mimeTypeForFile(self._fileInfo)
 
-    @Property(bool)
+    @Property(bool, constant=True)
     def exists(self):
         return self._fileInfo.exists()
 
-    @Property(bool)
+    @Property(bool, constant=True)
     def isTextFile(self):
         return "text/plain" in self.mimeTypes
 
-    @Property(str)
+    @Property(str, constant=True)
     def mimeType(self):
         return self._mimeType.name()
 
-    @Property("QVariantList")
+    @Property("QVariantList", constant=True)
     def mimeTypes(self):
         return [self._mimeType.name(), *self._mimeType.allAncestors()]
 
-    @Property(str)
+    @Property(str, constant=True)
     def name(self):
         return self._fileInfo.fileName()
 
-    @Property(str)
+    @Property(str, constant=True)
     def path(self):
         return self._fileInfo.filePath()
 
-    @Property(str)
+    @Property(str, constant=True)
     def formattedSize(self):
         thousands = ["", "K", "M", "G", "T", "P"]
         size = self._fileInfo.size()
@@ -73,18 +73,18 @@ class FileInfo(QObject):
 
         return f"{size:.2f} {thousands[th]}B"
 
-    @Property("qlonglong")
+    @Property("qlonglong", constant=True)
     def size(self):
         return self._fileInfo.size()
 
-    @Property(QDateTime)
+    @Property(QDateTime, constant=True)
     def timeCreated(self):
         return self._fileInfo.birthTime()
 
-    @Property(QDateTime)
+    @Property(QDateTime, constant=True)
     def timeLastModified(self):
         return self._fileInfo.lastModified()
 
-    @Property(QDateTime)
+    @Property(QDateTime, constant=True)
     def timeLastRead(self):
         return self._fileInfo.lastRead()
