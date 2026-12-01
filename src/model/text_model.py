@@ -29,9 +29,7 @@ class TextModel(QObject):
         self._error = ""
         self._info = FileInfo(path, self)
         self._content = TextContent("", "", "\n", False)
-
         self._done.connect(self._updateContent)
-        self.load()
 
     @Property(str, notify=contentChanged)
     def content(self):
@@ -71,7 +69,7 @@ class TextModel(QObject):
 
     @Slot()
     def load(self):
-        print("loading file")
+        print(f"[text][py] loading file {self._info.path}")
         self._token += 1
         self._set_loading(True)
         self._set_error("")
@@ -81,7 +79,7 @@ class TextModel(QObject):
 
     @Slot(int, object, str)
     def _updateContent(self, token, content, error):
-        print(f"file loaded: {'error' if error else 'success'}")
+        print(f"[text][py] file loaded: {'error' if error else 'success'}")
         if token != self._token:
             return
 

@@ -72,4 +72,18 @@ Rectangle {
             }
         }
     }
+
+    Label {
+        visible: root.fileModel.loading
+        anchors.centerIn: parent
+
+        text: `Loading file\n${root.fileModel.info.path}`
+        font: editor.font
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+    }
+
+    Component.onCompleted: {
+        root.fileModel.load();
+    }
 }
