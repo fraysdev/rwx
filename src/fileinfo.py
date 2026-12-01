@@ -14,7 +14,7 @@ class FileInfo(QObject):
 
     Internally, FileInfo wrapped QFileInfo and QMimeType into one QObject class.
     """
-    _mimeDb = QMimeDatabase()
+    mMimeDb = QMimeDatabase()
 
     def __init__(self, path: str | Path | QUrl, parent: QObject | None = None):
         super().__init__(parent)
@@ -30,16 +30,16 @@ class FileInfo(QObject):
         else:
             raise ValueError(f"unsupported value type: {type(path).__name__}")
 
-        self._fileInfo = QFileInfo(path_str)
-        if not self._fileInfo.isFile():
+        self.mFileInfo = QFileInfo(path_str)
+        if not self.mFileInfo.isFile():
             raise ValueError(f"not an existing file: {path_str}")
 
-        self._fileInfo.setCaching(True)
-        self._mimeType = self._mimeDb.mimeTypeForFile(self._fileInfo)
+        self.mFileInfo.setCaching(True)
+        self.mMimeType = self.mMimeDb.mimeTypeForFile(self.mFileInfo)
 
     @Property(bool, constant=True)
     def exists(self):
-        return self._fileInfo.exists()
+        return self.mFileInfo.exists()
 
     @Property(bool, constant=True)
     def isTextFile(self):
@@ -47,24 +47,24 @@ class FileInfo(QObject):
 
     @Property(str, constant=True)
     def mimeType(self):
-        return self._mimeType.name()
+        return self.mMimeType.name()
 
     @Property("QVariantList", constant=True)
     def mimeTypes(self):
-        return [self._mimeType.name(), *self._mimeType.allAncestors()]
+        return [self.mMimeType.name(), *self.mMimeType.allAncestors()]
 
     @Property(str, constant=True)
     def name(self):
-        return self._fileInfo.fileName()
+        return self.mFileInfo.fileName()
 
     @Property(str, constant=True)
     def path(self):
-        return self._fileInfo.filePath()
+        return self.mFileInfo.filePath()
 
     @Property(str, constant=True)
     def formattedSize(self):
         thousands = ["", "K", "M", "G", "T", "P"]
-        size = self._fileInfo.size()
+        size = self.mFileInfo.size()
         th = 0
 
         while size >= 1024:
@@ -75,16 +75,16 @@ class FileInfo(QObject):
 
     @Property("qlonglong", constant=True)
     def size(self):
-        return self._fileInfo.size()
+        return self.mFileInfo.size()
 
     @Property(QDateTime, constant=True)
     def timeCreated(self):
-        return self._fileInfo.birthTime()
+        return self.mFileInfo.birthTime()
 
     @Property(QDateTime, constant=True)
     def timeLastModified(self):
-        return self._fileInfo.lastModified()
+        return self.mFileInfo.lastModified()
 
     @Property(QDateTime, constant=True)
     def timeLastRead(self):
-        return self._fileInfo.lastRead()
+        return self.mFileInfo.lastRead()

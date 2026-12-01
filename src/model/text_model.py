@@ -3,7 +3,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from PySide6.QtCore import (
-    QObject, Property, Slot, Signal, QUrl, QRunnable, QThreadPool)
+    QObject, Property, Slot, Signal, QUrl, QRunnable, QThreadPool,
+    QAbstractListModel, QByteArray, QModelIndex, Qt)
 
 from src.fileinfo import FileInfo
 
@@ -13,6 +14,7 @@ MAX_BYTES = 2 * 1024 * 1024
 
 class TextModel(QObject):
     contentChanged = Signal()
+    contentLinesChanged = Signal()
     encodingChanged = Signal()
     lineBreakChanged = Signal()
     truncatedChanged = Signal()
@@ -20,36 +22,41 @@ class TextModel(QObject):
     errorChanged = Signal()
     loadingChanged = Signal()
 
-    _done = Signal(int, object, str)
+    mDone = Signal(int, object, list, str)
 
     def __init__(self, path: str | Path | QUrl):
         super().__init__()
-        self._token = -1
-        self._loading = False
-        self._error = ""
-        self._info = FileInfo(path, self)
-        self._content = TextContent("", "", "\n", False)
-        self._done.connect(self._updateContent)
+        self.mToken = -1
+        self.mLoading = False
+        self.mError = ""
+        self.mInfo = FileInfo(path, self)
+        self.mContent = TextContent("", "", "\n", False)
+        self.mLines = LineModel()
+        self.mDone.connect(self.updateContent)
 
     @Property(str, notify=contentChanged)
     def content(self):
-        return self._content.text
+        return self.mContent.text
+
+    @Property(QObject, notify=contentLinesChanged)
+    def contentLines(self):
+        return self.mLines
 
     @Property(str, notify=encodingChanged)
     def encoding(self):
-        return self._content.encoding
+        return self.mContent.encoding
 
     @Property(bool, notify=errorChanged)
     def error(self):
-        return self._error
+        return self.mError
 
     @Property(str, constant=True)
     def fileName(self):
-        return self._info.name
+        return self.mInfo.name
 
     @Property(QObject, constant=True)
     def info(self):
-        return self._info
+        return self.mInfo
 
     @Property(str, notify=lineBreakChanged)
     def lineBreak(self):
@@ -57,72 +64,106 @@ class TextModel(QObject):
             "\r\n": "CRLF",
             "\r": "CR",
             "\n": "LF",
-        }[self._content.line_break]
+        }[self.mContent.line_break]
 
     @Property(bool, notify=loadingChanged)
     def loading(self):
-        return self._loading
+        return self.mLoading
 
     @Property(bool, notify=truncatedChanged)
     def truncated(self):
-        return self._content.truncated
+        return self.mContent.truncated
 
     @Slot()
     def load(self):
-        print(f"[text][py] loading file {self._info.path}")
-        self._token += 1
-        self._set_loading(True)
-        self._set_error("")
+        print(f"[text][py] loading file {self.mInfo.path}")
+        self.mToken += 1
+        self.set_loading(True)
+        self.set_error("")
 
-        task = ReadTextTask(self._token, self._info.path, self._done)
+        task = ReadTextTask(self.mToken, self.mInfo.path, self.mDone)
         QThreadPool.globalInstance().start(task)
 
-    @Slot(int, object, str)
-    def _updateContent(self, token, content, error):
+    @Slot(int, object, list, str)
+    def updateContent(self, token, content, lines, error):
         print(f"[text][py] file loaded: {'error' if error else 'success'}")
-        if token != self._token:
+        if token != self.mToken:
             return
 
-        self._set_error(error)
-        self._set_content(content)
-        self._set_loading(False)
+        self.set_error(error)
+        self.set_content(content, lines)
+        self.set_loading(False)
 
-    def _set_content(self, content):
-        self._content = content
+    def set_content(self, content, lines):
+        self.mContent = content
+        self.mLines.set_lines(lines)
+
         self.contentChanged.emit()
+        self.contentLinesChanged.emit()
         self.encodingChanged.emit()
         self.lineBreakChanged.emit()
         self.truncatedChanged.emit()
 
-    def _set_error(self, error: str):
-        if error == self._error:
+    def set_error(self, error: str):
+        if error == self.mError:
             return
 
-        self._error = error
+        self.mError = error
         self.errorChanged.emit()
 
-    def _set_loading(self, loading: bool):
-        if loading == self._loading:
+    def set_loading(self, loading: bool):
+        if loading == self.mLoading:
             return
 
-        self._loading = loading
+        self.mLoading = loading
         self.loadingChanged.emit()
+
+
+class LineModel(QAbstractListModel):
+    TextRole = Qt.ItemDataRole.UserRole + 1
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.mLines: list[str] = []
+
+    def rowCount(self, parent=QModelIndex()):
+        return 0 if parent.isValid() else len(self.mLines)
+
+    def data(self, index, role=Qt.ItemDataRole.DisplayRole):
+        if not index.isValid() or not (0 <= index.row() < len(self.mLines)):
+            return None
+        if role in (self.TextRole, Qt.ItemDataRole.DisplayRole):
+            return self.mLines[index.row()]
+        return None
+
+    def roleNames(self):
+        return { self.TextRole: QByteArray(b"textContent") }
+
+    def set_lines(self, lines: list[str]) -> None:
+        self.beginResetModel()
+        self.mLines = lines
+        self.endResetModel()
 
 
 class ReadTextTask(QRunnable):
     def __init__(self, token: int, path: str, done_signal: Signal):
         super().__init__()
-        self._token = token
-        self._path = path
-        self._doneSignal = done_signal
+        self.mToken = token
+        self.mPath = path
+        self.mDoneSignal = done_signal
 
     def run(self):
         try:
-            content = read_text(self._path)
+            content = read_text(self.mPath)
+            lines = split_lines(content.text)
         except Exception as error:
-            self._doneSignal.emit(self._token, TextContent("", "", "\n", False), str(error))
+            self.mDoneSignal.emit(
+                self.mToken,
+                TextContent("", "", "\n", False),
+                [""],
+                str(error))
         else:
-            self._doneSignal.emit(self._token, content, "")
+            self.mDoneSignal.emit(self.mToken, content, lines, "")
 
 
 @dataclass(frozen=True)
@@ -171,3 +212,7 @@ def read_text(path: str, max_bytes: int = MAX_BYTES) -> TextContent:
     text, encoding = decode_bytes(raw, final=not truncated)
     line_break = detect_line_break(text)
     return TextContent(text, encoding, line_break, truncated)
+
+
+def split_lines(text: str) -> list[str]:
+    return text.split("\n")

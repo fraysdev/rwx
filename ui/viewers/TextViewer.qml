@@ -6,82 +6,109 @@ Rectangle {
     id: root
 
     required property var fileModel
-    property int lineCount: editor.text.split("\n").length
 
     color: "transparent"
 
-    RowLayout {
-        visible: !fileModel.loading
+    StackLayout {
         anchors.fill: parent
+        currentIndex: {
+            if (root.fileModel.loading)
+                return 0;
+            if (root.fileModel.error)
+                return 1;
+            return 3;
+        }
 
-        Flickable {
-            id: lnumFlickable
+        Label {
+            Layout.alignment: Qt.AlignCenter
 
-            Layout.fillHeight: true
-            Layout.preferredWidth:
-                fontMetrics.averageCharacterWidth * Math.max(Math.floor(Math.log10(root.lineCount))+1, 3) + 10
+            text: `Loading file\n${root.fileModel.info.path}`
+            font: editor.font
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
 
-            interactive: false
-            contentY: editorFlickable.contentY
+        Label {
+            Layout.alignment: Qt.AlignCenter
 
-            Label {
-                anchors.right: parent.right
-                rightPadding: 10
-                horizontalAlignment: Text.AlignRight
-                font: editor.font
+            text: `Error while loading a file\n${root.fileModel.error}`
+            font: editor.font
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
 
-                text: {
-                    let lnum = "";
-                    for (let i = 1; i <= root.lineCount; i++) {
-                        lnum += i + "\n";
+        RowLayout {
+            Flickable {
+                id: lnumFlickable
+
+                Layout.fillHeight: true
+                Layout.preferredWidth:
+                    fontMetrics.averageCharacterWidth * Math.max(Math.floor(Math.log10(editor.lineCount))+1, 3) + 10
+
+                interactive: false
+                contentY: editorFlickable.contentY
+
+                Label {
+                    anchors.right: parent.right
+                    rightPadding: 10
+                    horizontalAlignment: Text.AlignRight
+                    font: editor.font
+
+                    text: {
+                        let lnum = "";
+                        for (let i = 1; i <= editor.lineCount; i++) {
+                            lnum += i + "\n";
+                        }
+
+                        return lnum.trim();
                     }
+                }
+            }
 
-                    return lnum.trim();
+            Flickable {
+                id: editorFlickable
+
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+
+                boundsBehavior: Flickable.StopAtBounds
+
+                TextArea.flickable: TextArea {
+                    id: editor
+
+                    topPadding: 0
+                    leftPadding: 0
+
+                    antialiasing: true
+                    background: null
+                    focus: false
+                    renderType: Text.QtRendering
+                    selectByMouse: true
+
+                    font.family: "monospace"
+                    text: root.fileModel.content
+                    textFormat: TextEdit.PlainText
+                }
+
+                FontMetrics {
+                    id: fontMetrics
+                    font: editor.font
                 }
             }
         }
 
-        Flickable {
-            id: editorFlickable
+        ListView {
+            model: root.fileModel.contentLines
+            clip: true
 
-            Layout.fillHeight: true
-            Layout.fillWidth: true
-
-            boundsBehavior: Flickable.StopAtBounds
-
-            TextArea.flickable: TextArea {
-                id: editor
-
-                topPadding: 0
-                leftPadding: 0
-
-                antialiasing: true
-                background: null
-                focus: false
-                renderType: Text.QtRendering
-                selectByMouse: true
-
+            delegate: Label {
+                required property string textContent
+                text: textContent
                 font.family: "monospace"
-                text: root.fileModel.content
-                textFormat: TextEdit.PlainText
-            }
-
-            FontMetrics {
-                id: fontMetrics
-                font: editor.font
             }
         }
     }
 
-    Label {
-        visible: root.fileModel.loading
-        anchors.centerIn: parent
-
-        text: `Loading file\n${root.fileModel.info.path}`
-        font: editor.font
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-    }
 
     Component.onCompleted: {
         root.fileModel.load();
