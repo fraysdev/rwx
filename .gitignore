@@ -35,6 +35,9 @@ Thumbs.db
 /.qmake.cache
 /.qmake.stash
 
+# setuptools
+*.egg-info/
+
 # qtcreator generated files
 *.pro.user*
 *.qbs.user*
