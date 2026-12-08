@@ -1,19 +1,22 @@
 [project]
 name = "rwx-py"
-version = "1.0"
+version = "0.1.0"
 dependencies = [
     "pyside6>=6.12.0",
     "pytest>=9.2.0",
 ]
 
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
 [tool.pyside6-project]
 files = [
-    "main.py",
-    "src/fileinfo.py",
-    "src/model/text_model.py",
-    "ui/main.qml",
-    "ui/components/StatusBar.qml",
-    "ui/viewers/TextViewer.qml",
+    "src/rwx/__init__.py",
+    "src/rwx/__main__.py",
+    "src/rwx/viewers/__init__.py",
+    "src/rwx/viewers/builtin.py",
+    "src/rwx/viewers/registry.py",
 ]
 
 [tool.pytest.ini_options]

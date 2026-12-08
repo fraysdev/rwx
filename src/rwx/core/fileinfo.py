@@ -4,6 +4,7 @@ from PySide6.QtCore import (
     QObject, Property, Slot, Signal, QUrl,
     QDateTime, QFileInfo, QMimeDatabase, QMimeType)
 
+from rwx.utils import validate_path
 
 class FileInfo(QObject):
     """
@@ -18,17 +19,7 @@ class FileInfo(QObject):
 
     def __init__(self, path: str | Path | QUrl, parent: QObject | None = None):
         super().__init__(parent)
-
-        if isinstance(path, QUrl):
-            if not path.isLocalFile():
-                raise ValueError(f"not a local URL: {path.toString()}")
-            path_str = path.toLocalFile()
-        elif isinstance(path, Path):
-            path_str = str(path)
-        elif isinstance(path, str):
-            path_str = path
-        else:
-            raise ValueError(f"unsupported value type: {type(path).__name__}")
+        path_str = validate_path(path)
 
         self.mFileInfo = QFileInfo(path_str)
         if not self.mFileInfo.isFile():
@@ -44,6 +35,10 @@ class FileInfo(QObject):
     @Property(bool, constant=True)
     def isTextFile(self):
         return "text/plain" in self.mimeTypes
+
+    @Property(QUrl, constant=True)
+    def localPath(self):
+        return QUrl.fromLocalFile(self.mFileInfo.filePath())
 
     @Property(str, constant=True)
     def mimeType(self):

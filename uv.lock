@@ -143,8 +143,8 @@ wheels = [
 
 [[package]]
 name = "rwx-py"
-version = "1.0"
-source = { virtual = "." }
+version = "0.1.0"
+source = { editable = "." }
 dependencies = [
     { name = "pyside6" },
     { name = "pytest" },

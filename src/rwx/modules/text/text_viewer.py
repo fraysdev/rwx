@@ -6,32 +6,27 @@ from PySide6.QtCore import (
     QObject, Property, Slot, Signal, QUrl, QRunnable, QThreadPool,
     QAbstractListModel, QByteArray, QModelIndex, Qt)
 
-from src.fileinfo import FileInfo
+from rwx.base import AbstractViewer
+from rwx.core import FileInfo
 
 
 MAX_BYTES = 2 * 1024 * 1024
 
 
-class TextModel(QObject):
+class TextViewer(AbstractViewer):
     contentChanged = Signal()
     contentLinesChanged = Signal()
     encodingChanged = Signal()
     lineBreakChanged = Signal()
     truncatedChanged = Signal()
 
-    errorChanged = Signal()
-    loadingChanged = Signal()
-
     mDone = Signal(int, object, list, str)
 
-    def __init__(self, path: str | Path | QUrl):
-        super().__init__()
+    def __init__(self, file_info: FileInfo, parent):
+        super().__init__(file_info, parent)
         self.mToken = -1
-        self.mLoading = False
-        self.mError = ""
-        self.mInfo = FileInfo(path, self)
-        self.mContent = TextContent("", "", "\n", False)
         self.mLines = LineModel()
+        self.mContent = TextContent("", "", "\n", False)
         self.mDone.connect(self.updateContent)
 
     @Property(str, notify=contentChanged)
@@ -46,18 +41,6 @@ class TextModel(QObject):
     def encoding(self):
         return self.mContent.encoding
 
-    @Property(bool, notify=errorChanged)
-    def error(self):
-        return self.mError
-
-    @Property(str, constant=True)
-    def fileName(self):
-        return self.mInfo.name
-
-    @Property(QObject, constant=True)
-    def info(self):
-        return self.mInfo
-
     @Property(str, notify=lineBreakChanged)
     def lineBreak(self):
         return {
@@ -66,22 +49,18 @@ class TextModel(QObject):
             "\n": "LF",
         }[self.mContent.line_break]
 
-    @Property(bool, notify=loadingChanged)
-    def loading(self):
-        return self.mLoading
-
     @Property(bool, notify=truncatedChanged)
     def truncated(self):
         return self.mContent.truncated
 
     @Slot()
     def load(self):
-        print(f"[text][py] loading file {self.mInfo.path}")
+        print(f"[text][py] loading file {self.mPath}")
         self.mToken += 1
         self.set_loading(True)
         self.set_error("")
 
-        task = ReadTextTask(self.mToken, self.mInfo.path, self.mDone)
+        task = ReadTextTask(self.mToken, self.mPath, self.mDone)
         QThreadPool.globalInstance().start(task)
 
     @Slot(int, object, list, str)

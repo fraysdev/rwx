@@ -5,24 +5,24 @@ import QtQuick.Layouts
 Rectangle {
     id: root
 
-    required property var fileModel
+    required property var controller
 
     color: "transparent"
 
     StackLayout {
         anchors.fill: parent
         currentIndex: {
-            if (root.fileModel.loading)
+            if (root.controller.loading)
                 return 0;
-            if (root.fileModel.error)
+            if (root.controller.error)
                 return 1;
-            return 3;
+            return 2;
         }
 
         Label {
             Layout.alignment: Qt.AlignCenter
 
-            text: `Loading file\n${root.fileModel.info.path}`
+            text: `Loading file\n${root.controller.info.path}`
             font: editor.font
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
@@ -31,7 +31,7 @@ Rectangle {
         Label {
             Layout.alignment: Qt.AlignCenter
 
-            text: `Error while loading a file\n${root.fileModel.error}`
+            text: `Error while loading a file\n${root.controller.error}`
             font: editor.font
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
@@ -86,7 +86,7 @@ Rectangle {
                     selectByMouse: true
 
                     font.family: "monospace"
-                    text: root.fileModel.content
+                    text: root.controller.content
                     textFormat: TextEdit.PlainText
                 }
 
@@ -98,7 +98,7 @@ Rectangle {
         }
 
         ListView {
-            model: root.fileModel.contentLines
+            model: root.controller.contentLines
             clip: true
 
             delegate: Label {
@@ -111,6 +111,6 @@ Rectangle {
 
 
     Component.onCompleted: {
-        root.fileModel.load();
+        root.controller.load();
     }
 }

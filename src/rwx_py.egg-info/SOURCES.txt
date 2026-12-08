@@ -1,0 +1,17 @@
+pyproject.toml
+src/rwx/__init__.py
+src/rwx/__main__.py
+src/rwx/app.py
+src/rwx/cli.py
+src/rwx/core/__init__.py
+src/rwx/core/fileinfo.py
+src/rwx/core/fileviewer.py
+src/rwx/core/registry.py
+src/rwx/viewers/__init__.py
+src/rwx/viewers/builtin.py
+src/rwx/viewers/text/text_viewer.py
+src/rwx_py.egg-info/PKG-INFO
+src/rwx_py.egg-info/SOURCES.txt
+src/rwx_py.egg-info/dependency_links.txt
+src/rwx_py.egg-info/requires.txt
+src/rwx_py.egg-info/top_level.txt

@@ -4,7 +4,7 @@ import QtQuick.Layouts
 
 ToolBar {
     id: root
-    required property var model
+    required property var controller
     position: ToolBar.Footer
     implicitHeight: 32
 
@@ -18,15 +18,17 @@ ToolBar {
         spacing: 0
 
         Label {
-            text: Qt.formatDateTime(model.info.timeCreated, "yy-MM-dd, hh:mm:ss")
+            text: Qt.formatDateTime(controller.info.timeCreated, "yy-MM-dd, hh:mm:ss")
             color: "white"
+            font.family: "monospace"
             leftPadding: 4
             rightPadding: 4
         }
 
         Label {
-            text: model.info.formattedSize
+            text: controller.info.formattedSize
             color: "white"
+            font.family: "monospace"
             leftPadding: 4
             rightPadding: 4
         }
@@ -42,15 +44,17 @@ ToolBar {
         spacing: 0
 
         Label {
-            text: model.encoding.toUpperCase()
+            text: controller.encoding.toUpperCase()
             color: "white"
+            font.family: "monospace"
             leftPadding: 4
             rightPadding: 4
         }
 
         Label {
-            text: model.lineBreak
+            text: controller.lineBreak
             color: "white"
+            font.family: "monospace"
             leftPadding: 4
             rightPadding: 4
         }

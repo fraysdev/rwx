@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: rwx-py
+Version: 0.1.0
+Requires-Dist: pyside6>=6.12.0
+Requires-Dist: pytest>=9.2.0
