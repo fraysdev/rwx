@@ -5,6 +5,14 @@ BASE_DIR = Path(__file__).parent
 
 BUILTIN_MODULES = [
     {
+        "id": "image",
+        "name": "Image Viewer",
+        "mime": [ "image/png", "image/jpeg" ],
+        "module": "image_viewer",
+        "class": "ImageViewer",
+        "qml": "ImageViewer.qml",
+    },
+    {
         "id": "text",
         "name": "Text Viewer",
         "mime": [ "text/plain" ],
@@ -15,8 +23,9 @@ BUILTIN_MODULES = [
     # {
     #     "id": "binary",
     #     "name": "Binary Viewer",
-    #     "mime": [ "application/octet_steam" ],
+    #     "mime": [ "application/octet-steam" ],
     #     "module": "binary_viewer",
+    #     "class": "BinaryViewer",
     #     "qml": "BinaryViewer.qml",
     # },
 ]
