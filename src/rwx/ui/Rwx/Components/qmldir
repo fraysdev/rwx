@@ -1,0 +1,2 @@
+module Rwx.Components
+StatusBar StatusBar.qml

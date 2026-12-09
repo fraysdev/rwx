@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 
-import "components"
+import Rwx.Components
 
 ApplicationWindow {
     id: window
@@ -10,10 +10,11 @@ ApplicationWindow {
     height: 450
     visible: true
     // title: (model.info.name || "untitled") + " | " + model.info.mimeType + " | rwx"
-    title: `${window.controller.info.name} (${window.controller.encoding} ${window.controller.lineBreak}) | rwx`
+    title: `${window.controller.info.name} | rwx`
 
-    required property url qml
     required property var controller
+    required property var info
+    required property url qml
 
     Loader {
         id: viewerLoader
@@ -21,7 +22,9 @@ ApplicationWindow {
     }
 
     footer: StatusBar {
-        controller: window.controller
+        info: window.info
+        statusLeft: viewerLoader.item.statusLeft ?? null
+        statusRight: viewerLoader.item.statusRight ?? null
     }
 
     Component.onCompleted: viewerLoader.setSource(window.qml, { controller: window.controller })

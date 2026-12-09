@@ -1,11 +1,31 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+
+import Rwx.Base
 
 Rectangle {
     id: root
 
     required property var controller
+
+    property Component statusRight: Component {
+        RowLayout {
+            spacing: 0
+
+            StatusLabel {
+                Layout.fillHeight: true
+                text: root.controller.encoding.toUpperCase()
+            }
+
+            StatusLabel {
+                Layout.fillHeight: true
+                text: root.controller.lineBreak
+            }
+        }
+    }
 
     color: "transparent"
 

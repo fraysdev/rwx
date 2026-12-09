@@ -36,8 +36,10 @@ class Application(QObject):
 
         self.engine.setInitialProperties({
             "controller": controller,
+            "info": info,
             "qml": modules[0]["qml"],
         })
+        self.engine.addImportPath(str(Path(__file__).parent / "ui"))
         self.engine.load(Path(__file__).resolve().parent / "ui" / "main.qml")
         if not self.engine.rootObjects():
             return -1
