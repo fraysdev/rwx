@@ -1,74 +1,90 @@
 from pathlib import Path
 
+from .format import (
+    supported_video_formats,
+    supported_image_formats,
+)
+
 BASE_MODULE = "rwx.modules"
 BASE_DIR = Path(__file__).parent
 
-BUILTIN_MODULES = [
-    {
-        "id": "image",
-        "name": "Image Viewer",
-        "mime": [
-            'application/pdf',
-            'image/bmp',
-            'image/gif',
-            'image/jpeg',
-            'image/png',
-            'image/svg+xml',
-            'image/svg+xml-compressed',
-            'image/tiff',
-            'image/vnd.microsoft.icon',
-            'image/vnd.wap.wbmp',
-            'image/webp',
-            'image/x-icns',
-            'image/x-portable-bitmap',
-            'image/x-portable-graymap',
-            'image/x-portable-pixmap',
-            'image/x-tga',
-            'image/x-xbitmap',
-            'image/x-xpixmap',
-        ],
-        "ext": [
-            '*.bmp',
-            '*.cur',
-            '*.gif',
-            '*.icns',
-            '*.ico',
-            '*.jfif',
-            '*.jpeg',
-            '*.jpg',
-            '*.pbm',
-            '*.pdf',
-            '*.pgm',
-            '*.png',
-            '*.ppm',
-            '*.svg',
-            '*.svgz',
-            '*.tga',
-            '*.tif',
-            '*.tiff',
-            '*.wbmp',
-            '*.webp',
-            '*.xbm',
-            '*.xpm',
-        ],
-        "module": "image_viewer",
-        "class": "ImageViewer",
-        "qml": "ImageViewer.qml",
-    },
-    {
-        "id": "text",
-        "name": "Text Viewer",
-        "mime": [ "text/plain" ],
-        "module": "text_viewer",
-        "class": "TextViewer",
-        "qml": "TextViewer.qml",
-    },
-    # {
-    #     "id": "binary",
-    #     "name": "Binary Viewer",
-    #     "mime": [ "application/octet-steam" ],
-    #     "module": "binary_viewer",
-    #     "class": "BinaryViewer",
-    #     "qml": "BinaryViewer.qml",
-    # },
-]
+# IMAGE_MIMES, IMAGE_EXTS = supported_image_formats()
+# VIDEO_MIMES, VIDEO_EXTS = supported_video_formats()
+
+# BUILTIN_MODULES = [
+#     {
+#         "id": "multimedia",
+#         "name": "Multimedia Viewer",
+#         "mime": VIDEO_MIMES,
+#         "ext": VIDEO_EXTS,
+#         "module": "multimedia_viewer",
+#         "class": "MultimediaViewer",
+#         "qml": "MultimediaViewer.qml",
+#     },
+#     {
+#         "id": "image",
+#         "name": "Image Viewer",
+#         "mime": IMAGE_MIMES,
+#         "ext": IMAGE_EXTS,
+#         "module": "image_viewer",
+#         "class": "ImageViewer",
+#         "qml": "ImageViewer.qml",
+#     },
+#     {
+#         "id": "text",
+#         "name": "Text Viewer",
+#         "mime": [ "text/plain" ],
+#         "module": "text_viewer",
+#         "class": "TextViewer",
+#         "qml": "TextViewer.qml",
+#     },
+#     # {
+#     #     "id": "binary",
+#     #     "name": "Binary Viewer",
+#     #     "mime": [ "application/octet-steam" ],
+#     #     "module": "binary_viewer",
+#     #     "class": "BinaryViewer",
+#     #     "qml": "BinaryViewer.qml",
+#     # },
+# ]
+
+def load(app):
+    IMAGE_MIMES, IMAGE_EXTS = supported_image_formats()
+    VIDEO_MIMES, VIDEO_EXTS = supported_video_formats(app)
+
+    return [
+        {
+            "id": "multimedia",
+            "name": "Multimedia Viewer",
+            "mime": VIDEO_MIMES,
+            "ext": VIDEO_EXTS,
+            "module": "multimedia_viewer",
+            "class": "MultimediaViewer",
+            "qml": "MultimediaViewer.qml",
+        },
+        {
+            "id": "image",
+            "name": "Image Viewer",
+            "mime": IMAGE_MIMES,
+            "ext": IMAGE_EXTS,
+            "module": "image_viewer",
+            "class": "ImageViewer",
+            "qml": "ImageViewer.qml",
+        },
+        {
+            "id": "text",
+            "name": "Text Viewer",
+            "mime": [ "text/plain" ],
+            "module": "text_viewer",
+            "class": "TextViewer",
+            "qml": "TextViewer.qml",
+        },
+        # {
+        #     "id": "binary",
+        #     "name": "Binary Viewer",
+        #     "mime": [ "application/octet-steam" ],
+        #     "module": "binary_viewer",
+        #     "class": "BinaryViewer",
+        #     "qml": "BinaryViewer.qml",
+        # },
+    ]

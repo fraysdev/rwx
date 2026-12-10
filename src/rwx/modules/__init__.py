@@ -1,1 +1,1 @@
-from .builtin import BASE_DIR, BASE_MODULE, BUILTIN_MODULES
+from .builtin import BASE_DIR, BASE_MODULE, load

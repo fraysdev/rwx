@@ -41,6 +41,10 @@ class FileInfo(QObject):
         return QUrl.fromLocalFile(self.mFileInfo.filePath())
 
     @Property(str, constant=True)
+    def mimeName(self):
+        return self.mMimeType.comment()
+
+    @Property(str, constant=True)
     def mimeType(self):
         return self.mMimeType.name()
 
@@ -66,7 +70,7 @@ class FileInfo(QObject):
             th += 1
             size /= 1024
 
-        return f"{size:.2f} {thousands[th]}B"
+        return f"{size:.2f} {thousands[th]}B" if th > 0 else f"{size} B"
 
     @Property("qlonglong", constant=True)
     def size(self):

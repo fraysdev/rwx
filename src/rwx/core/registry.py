@@ -4,15 +4,18 @@ import importlib
 
 from PySide6.QtCore import QUrl
 
-from rwx.modules import BASE_DIR, BASE_MODULE, BUILTIN_MODULES
+from rwx.modules import BASE_DIR, BASE_MODULE, load
 from rwx.base import AbstractViewer
 
 class ViewerRegistry:
-    def __init__(self):
+    def __init__(self, app):
         self.modules = []
+        self.app = app
 
     def load_builtins(self):
-        for module in BUILTIN_MODULES:
+        modules = load(self.app)
+        print(modules)
+        for module in modules:
             folder = BASE_DIR / module["id"]
             self.modules.append({
                 **module,
@@ -26,6 +29,7 @@ class ViewerRegistry:
         ...
 
     def find_modules(self, mime_types: list[str], filename: str = ""):
+        print("load file", filename, mime_types)
         name = filename.lower()
         modules = []
 

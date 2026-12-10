@@ -14,7 +14,6 @@ class Application(QObject):
     def __init__(self):
         super().__init__()
         self.args, qt_args = initiate_cli()
-        self.registry = ViewerRegistry()
 
         self.app = QGuiApplication(qt_args)
         self.app.setApplicationName("rwx")
@@ -22,8 +21,9 @@ class Application(QObject):
         self.app.setOrganizationName("frays")
         self.app.setOrganizationDomain("frays.dev")
         self.app.setDesktopFileName("rwx")
-
         self.engine = QQmlApplicationEngine()
+
+        self.registry = ViewerRegistry(self.app)
 
     def run(self):
         print("run")

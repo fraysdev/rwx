@@ -7,7 +7,7 @@ import Rwx.Components
 ApplicationWindow {
     id: window
     width: 800
-    height: 450
+    height: 482
     visible: true
     // title: (model.info.name || "untitled") + " | " + model.info.mimeType + " | rwx"
     title: `${window.controller.info.name} | rwx`
