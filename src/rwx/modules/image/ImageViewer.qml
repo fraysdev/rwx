@@ -6,10 +6,8 @@ import QtQuick.Layouts
 
 import Rwx.Base
 
-Rectangle {
+BaseViewer {
     id: root
-
-    required property var controller
 
     readonly property real maxZoom: 32.0
     readonly property real minZoom: 0.05
@@ -54,9 +52,6 @@ Rectangle {
             }
         }
     }
-
-
-    color: "transparent"
 
     Flickable {
         id: imageFlickable

@@ -1,5 +1,9 @@
-import QtQuick 2.15
+import QtQuick
 
-Item {
+Rectangle {
+    id: root
 
+    required property var controller
+
+    color: "transparent"
 }

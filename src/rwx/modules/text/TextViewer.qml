@@ -6,10 +6,8 @@ import QtQuick.Layouts
 
 import Rwx.Base
 
-Rectangle {
+BaseViewer {
     id: root
-
-    required property var controller
 
     property Component statusRight: Component {
         RowLayout {
@@ -26,8 +24,6 @@ Rectangle {
             }
         }
     }
-
-    color: "transparent"
 
     StackLayout {
         anchors.fill: parent

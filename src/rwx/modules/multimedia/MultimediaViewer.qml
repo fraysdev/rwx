@@ -3,12 +3,10 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtMultimedia
 
-Rectangle {
+import Rwx.Base
+
+BaseViewer {
     id: root
-
-    required property var controller
-
-    color: "transparent"
 
     MediaPlayer {
         id: player
