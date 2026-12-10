@@ -79,12 +79,12 @@ def load(app):
             "class": "TextViewer",
             "qml": "TextViewer.qml",
         },
-        # {
-        #     "id": "binary",
-        #     "name": "Binary Viewer",
-        #     "mime": [ "application/octet-steam" ],
-        #     "module": "binary_viewer",
-        #     "class": "BinaryViewer",
-        #     "qml": "BinaryViewer.qml",
-        # },
+        {
+            "id": "binary",
+            "name": "Binary Viewer",
+            "mime": [ "application/octet-stream" ],
+            "module": "binary_viewer",
+            "class": "BinaryViewer",
+            "qml": "BinaryViewer.qml",
+        },
     ]
