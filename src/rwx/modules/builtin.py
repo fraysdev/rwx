@@ -54,6 +54,15 @@ def load(app):
 
     return [
         {
+            "id": "document",
+            "name": "Document Viewer",
+            "mime": [ "application/pdf" ],
+            "ext": [ "*.pdf" ],
+            "module": "document_viewer",
+            "class": "DocumentViewer",
+            "qml": "DocumentViewer.qml",
+        },
+        {
             "id": "multimedia",
             "name": "Multimedia Viewer",
             "mime": VIDEO_MIMES,
