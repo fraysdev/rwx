@@ -9,22 +9,6 @@ import Rwx.Base
 BaseViewer {
     id: root
 
-    property Component statusRight: Component {
-        RowLayout {
-            spacing: 0
-
-            StatusLabel {
-                Layout.fillHeight: true
-                text: root.controller.encoding.toUpperCase()
-            }
-
-            StatusLabel {
-                Layout.fillHeight: true
-                text: root.controller.lineBreak
-            }
-        }
-    }
-
     StackLayout {
         anchors.fill: parent
         currentIndex: {
@@ -39,7 +23,7 @@ BaseViewer {
             Layout.alignment: Qt.AlignCenter
 
             text: `Loading file\n${root.controller.info.path}`
-            font: editor.font
+            font: fontMetrics.font
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
@@ -47,70 +31,10 @@ BaseViewer {
         Label {
             Layout.alignment: Qt.AlignCenter
 
-            text: `Error while loading a file\n${root.controller.error}`
-            font: editor.font
+            text: "Something went wrong"
+            font: fontMetrics.font
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-        }
-
-        RowLayout {
-            Flickable {
-                id: lnumFlickable
-
-                Layout.fillHeight: true
-                Layout.preferredWidth:
-                    fontMetrics.averageCharacterWidth * Math.max(Math.floor(Math.log10(editor.lineCount))+1, 3) + 10
-
-                interactive: false
-                contentY: editorFlickable.contentY
-
-                Label {
-                    anchors.right: parent.right
-                    rightPadding: 10
-                    horizontalAlignment: Text.AlignRight
-                    font: editor.font
-
-                    text: {
-                        let lnum = "";
-                        for (let i = 1; i <= editor.lineCount; i++) {
-                            lnum += i + "\n";
-                        }
-
-                        return lnum.trim();
-                    }
-                }
-            }
-
-            Flickable {
-                id: editorFlickable
-
-                Layout.fillHeight: true
-                Layout.fillWidth: true
-
-                boundsBehavior: Flickable.StopAtBounds
-
-                TextArea.flickable: TextArea {
-                    id: editor
-
-                    topPadding: 0
-                    leftPadding: 0
-
-                    antialiasing: true
-                    background: null
-                    focus: false
-                    renderType: Text.QtRendering
-                    selectByMouse: true
-
-                    font.family: "monospace"
-                    text: root.controller.content
-                    textFormat: TextEdit.PlainText
-                }
-
-                FontMetrics {
-                    id: fontMetrics
-                    font: editor.font
-                }
-            }
         }
 
         ListView {
@@ -118,11 +42,25 @@ BaseViewer {
             clip: true
 
             delegate: Label {
-                required property string textContent
-                text: textContent
-                font.family: "monospace"
+                required property string contentLine
+                text: contentLine
+                font: fontMetrics.font
             }
         }
+    }
+
+    // Label {
+    //     anchors.fill: parent
+
+    //     text: `QML Fault?`
+    //     font: fontMetrics.font
+    //     horizontalAlignment: Text.AlignHCenter
+    //     verticalAlignment: Text.AlignVCenter
+    // }
+
+    FontMetrics {
+        id: fontMetrics
+        font.family: "monospace"
     }
 
 
