@@ -29,3 +29,17 @@ class AbstractViewer(QObject):
     @Property(bool, notify=loadingChanged)
     def loading(self):
         return self.mLoading
+
+    def set_error(self, error):
+        if self.mError == error:
+            return
+
+        self.mError = error
+        self.errorChanged.emit()
+
+    def set_loading(self, laoding):
+        if self.mLoading == loading:
+            return
+
+        self.mLoading = laoding
+        self.loadingChanged.emit()
