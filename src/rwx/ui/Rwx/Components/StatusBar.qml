@@ -25,11 +25,6 @@ ToolBar {
         }
         spacing: 0
 
-        StatusLabel {
-            Layout.fillHeight: true
-            text: info.formattedSize
-        }
-
         Loader {
             Layout.fillHeight: true
             sourceComponent: root.statusLeft

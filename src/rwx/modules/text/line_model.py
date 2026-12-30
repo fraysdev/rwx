@@ -1,12 +1,15 @@
-from PySide6.QtCore import QAbstractListModel, QModelIndex, Qt
+from PySide6.QtCore import Property, Signal, QAbstractListModel, QModelIndex, Qt
 
 
 class LineModel(QAbstractListModel):
     ContentLineRole = Qt.UserRole + 1
 
+    maxLengthChanged = Signal()
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.mLines: list[str] = []
+        self.mMaxLength = 0
 
     def rowCount(self, parent=QModelIndex()):
         return 0 if parent.isValid() else len(self.mLines)
@@ -24,8 +27,15 @@ class LineModel(QAbstractListModel):
             self.ContentLineRole: b"contentLine",
         }
 
+    @Property(int, notify=maxLengthChanged)
+    def maxLength(self):
+        return self.mMaxLength
+
     def setLines(self, lines):
-        print("set lines")
         self.beginResetModel()
+
         self.mLines = lines
+        self.mMaxLength = max(map(len, lines), default=0)
+        print(len(self.mLines))
+
         self.endResetModel()

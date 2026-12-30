@@ -37,9 +37,9 @@ class AbstractViewer(QObject):
         self.mError = error
         self.errorChanged.emit()
 
-    def set_loading(self, laoding):
+    def set_loading(self, loading):
         if self.mLoading == loading:
             return
 
-        self.mLoading = laoding
+        self.mLoading = loading
         self.loadingChanged.emit()
