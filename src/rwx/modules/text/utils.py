@@ -30,6 +30,7 @@ def detect_line_break(text: str) -> str:
 
 def read_text(path: str, max_bytes: int = 2*1024*1024) -> str:
     with open(path, "rb") as file:
+        # raw = file.read(max_bytes + 1)
         raw = file.read(max_bytes + 1)
 
     truncated = len(raw) > max_bytes
